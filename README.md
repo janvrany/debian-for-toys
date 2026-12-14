@@ -70,7 +70,7 @@ For each architecture and "board" you may find following scripts:
 * Connecting to serial console over FTDI:
 
   ```
-  sudo screen /dev/ttyUSB0 115200
+  tio /dev/ttyUSB0
   ```
 
 * Write SD card image to the SD card:
