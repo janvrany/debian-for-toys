@@ -183,17 +183,29 @@ GRUB_CMDLINE_LINUX=\"\$GRUB_CMDLINE_LINUX $CONFIG_GRUB_CMDLINE_LINUX_CUSTOM\"
 fi
 
 if [ "$optimize_for_kvm_vm" == "yes" ]; then
+if [ ! -z "$CONFIG_CONSOLE_DEV" ]; then
 echo "
 #
 # Enable serial console in Linux:
 #
 GRUB_CMDLINE_LINUX=\"\$GRUB_CMDLINE_LINUX console=$CONFIG_CONSOLE_DEV\"
+" | sudo tee "$ROOT/etc/default/grub.d/console.cfg"
+else
+echo "
+#
+# Enable serial console in Linux:
+#
+# GRUB_CMDLINE_LINUX=\"\$GRUB_CMDLINE_LINUX console=ttyS0\"
+" | sudo tee "$ROOT/etc/default/grub.d/console.cfg"
+fi
+
+echo "
 
 #
-# ...and also in GRUB:
+# Enable serial console in GRUB:
 #
 GRUB_TERMINAL=console
-" | sudo tee "$ROOT/etc/default/grub.d/console.cfg"
+" | sudo tee -a "$ROOT/etc/default/grub.d/console.cfg"
 
 echo '
 #
