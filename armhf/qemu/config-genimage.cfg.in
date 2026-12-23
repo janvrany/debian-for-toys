@@ -1,6 +1,6 @@
 image boot.vfat {
         temporary = true
-        size = 256M
+        size = 32M
         vfat {
                 label = "EFI"
 

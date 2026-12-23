@@ -1,6 +1,6 @@
 image boot.vfat {
         temporary = true
-        size = 256M
+        size = 32M
         vfat {
                 label = "EFI"
 
@@ -45,7 +45,7 @@ image sdcard.img {
         partition root {
                 partition-type-uuid = L
                 size = 2G
-                autoresize = yes
+                autoresize = true
                 image = "root.ext4"
         }
 }
