@@ -71,7 +71,7 @@ ensure_ROOT "$1"
 #
 # Setup arch-specific variables
 #
-arch=$(/usr/bin/sudo chroot "${ROOT}" dpkg-architecture -q DEB_TARGET_ARCH)
+arch=$CONFIG_DEBIAN_ARCH
 case "$arch" in
 	arm64)
 		CROSS=aarch64-linux-gnu-
@@ -79,6 +79,7 @@ case "$arch" in
 		: ${CONFIG_CONSOLE_DEV:="ttyAMA0"}
 		GRUB_TARGET=arm64-efi
 		GRUB_EFI_IMAGE=grubaa64.efi
+		BOOT_EFI_IMAGE=bootaa64.efi
 		;;
 	armhf)
 		CROSS=arm-linux-gnueabihf-
@@ -86,6 +87,23 @@ case "$arch" in
 		: ${CONFIG_CONSOLE_DEV:="ttyAMA0"}
 		GRUB_TARGET=arm-efi
 		GRUB_EFI_IMAGE=grubarm.efi
+		BOOT_EFI_IMAGE=bootarm.efi
+		;;
+	amd64)
+		CROSS=x86_64-linux-gnu-
+		QEMU="qemu-system-x86_64"
+		: ${CONFIG_CONSOLE_DEV:="ttyS0"}
+		GRUB_TARGET=x86_64-efi
+		GRUB_EFI_IMAGE=grubx64.efi
+		BOOT_EFI_IMAGE=bootx64.efi
+		;;
+	riscv64)
+		CROSS=riscv64-linux-gnu-
+		QEMU="qemu-system-riscv64"
+		: ${CONFIG_CONSOLE_DEV:=ttyS0,115200}
+		GRUB_TARGET=riscv64-efi
+		GRUB_EFI_IMAGE=grubriscv64.efi
+		BOOT_EFI_IMAGE=bootriscv64.efi
 		;;
 	*)
 		error "Unsupported architecture: $arch"
@@ -216,7 +234,19 @@ set -x
 mkdir -p /efi
 mount /dev/disk/by-uuid/????-???? /efi
 grub-install --target $GRUB_TARGET --efi-directory /efi
-echo \"FS0:\EFI\debian\\$GRUB_EFI_IMAGE\" > /efi/startup.nsh
+
+#
+# Install efi/boot/boot<arch>.efi for U-Boot and Tiano Core, see
+# include/config_distro_bootcmd.h in U-Boot source for
+# details
+#
+mkdir -p /efi/efi/boot/
+cp /efi/efi/debian/$GRUB_EFI_IMAGE /efi/efi/boot/$BOOT_EFI_IMAGE
+
+#
+# Print contents of EFI partition (for debugging purposes)
+#
+ls -lR /efi
 
 # Update GRUB and initramfs
 update-grub2
