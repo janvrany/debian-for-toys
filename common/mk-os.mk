@@ -10,6 +10,7 @@ endif
 
 KERNEL_SRC_DIR ?= $(shell realpath ../../3rdparty/linux)
 KERNEL_OUT_DIR ?= $(shell realpath .)/build/linux
+KERNEL_CFLAGS ?=
 
 KERNEL_IMAGE ?= $(KERNEL_OUT_DIR)/arch/$(KERNEL_ARCH)/boot/Image
 KERNEL_IMAGE_TARGET ?= $(shell basename $(KERNEL_IMAGE))
@@ -58,7 +59,9 @@ endif
 
 $(KERNEL_IMAGE): $(KERNEL_CONFIG) $(KERNEL_SRC_DIR)/Makefile
 	$(MAKE) -C $(KERNEL_SRC_DIR) O=$(KERNEL_OUT_DIR) ARCH=$(KERNEL_ARCH) \
-		CROSS_COMPILE=$(KERNEL_CROSS_COMPILE) $(KERNEL_IMAGE_TARGET) dtbs
+		CROSS_COMPILE=$(KERNEL_CROSS_COMPILE) \
+		KCFLAGS=$(KERNEL_CFLAGS) \
+		$(KERNEL_IMAGE_TARGET) dtbs
 
 .PHONY: menuconfig
 menuconfig:
