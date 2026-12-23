@@ -33,7 +33,22 @@ copy_exec /sbin/mount.nfs /usr/bin/nfsmount
 sudo chmod 0744 ${ROOT}/etc/initramfs-tools/hooks/50-nfsv4-support.sh
 
 #
-# Install Linux kernel 
+# Configure kernel installation script to put
+# symlinks (vmlinuz and initrd.img) to /boot directory.
+# This way, the extlinux.conf may refer to those linke
+# whatever kernel version they point to so if kernel gets
+# upgraded, the system will still boot and using newest
+# kernel.
+#
+echo "
+do_symlinks = yes
+do_bootloader = no
+do_initrd = yes
+link_in_boot = yes
+" | sudo tee "$ROOT/etc/kernel-img.conf"
+
+#
+# Install Linux kernel
 #
 sudo chroot "${ROOT}" /usr/bin/apt-get -y install \
     linux-image-arm64 zstd
@@ -69,17 +84,3 @@ Where=/tmp
 Type=tmpfs
 " | sudo tee "$ROOT/etc/systemd/system/tmp.mount"
 chroot "${ROOT}" systemctl enable tmp.mount
-
-#
-# Configure kernel installation script to put
-# symlinks (vmlinuz and initrd.img) to /boot directory.
-# This way, the extlinux.conf may refer to those linke
-# whatever kernel version they point to so if kernel gets
-# upgraded, the system will still boot and using newest
-# kernel.
-echo "
-do_symlinks = yes
-do_bootloader = no
-do_initrd = yes
-link_in_boot = yes
-" | sudo tee "$ROOT/etc/kernel-img.conf"
