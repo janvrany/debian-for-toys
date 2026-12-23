@@ -5,13 +5,16 @@
 source "$(dirname $(realpath ${BASH_SOURCE[0]}))/../mk-im.sh"
 
 #
-# Install extlinux.conf
+# Install extlinux.conf into boot partition and
+# setup /boot mount
 #
 guestfish -a "$board_img_dir/sdcard.img" -- \
     run : \
-    mount /dev/sda1 / : \
-    mkdir /extlinux : \
-    write /extlinux/extlinux.conf "
+    mount /dev/sda2 / : \
+    mkdir_p /boot : \
+    mount /dev/sda1 /boot : \
+    mkdir_p /boot/extlinux : \
+    write /boot/extlinux/extlinux.conf "
 menu title Debian Boot Options
 timeout 100
 default l0
@@ -36,8 +39,7 @@ label o0-recovery
         kernel /vmlinuz.old
         append initrd=/initrd.img.old earlyprintk rw rhgb rootwait rootfstype=ext4 LANG=en_US.UTF-8 root=LABEL=root single
 " : \
-   mkdir /boot : \
-   write etc/systemd/system/boot.mount "
+   write /etc/systemd/system/boot.mount "
 [Unit]
 Description=Mount /boot partition
 ConditionPathExists=/dev/disk/by-label/boot
@@ -48,9 +50,8 @@ What=LABEL=boot
 Where=/boot
 Type=ext4
 Options=rw
-"
-
-chroot "${ROOT}" systemctl enable boot.mount
+" : \
+    ln-sf /etc/systemd/system/boot.mount /etc/systemd/system/multi-user.target.wants/boot.mount
 
 #
 # Flash U-Boot to SD card
